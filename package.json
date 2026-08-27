@@ -1,0 +1,34 @@
+{
+  "name": "clearon-editorial-pipeline-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Local MCP server for Clearon editorial revision, review, approval, and publishing handoff",
+  "author": "Clarion AI LLC",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kwgoodwin/clearon-editorial-pipeline-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kwgoodwin/clearon-editorial-pipeline-mcp/issues"
+  },
+  "homepage": "https://github.com/kwgoodwin/clearon-editorial-pipeline-mcp#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "server.mjs",
+    "lib/"
+  ],
+  "scripts": {
+    "start": "node server.mjs",
+    "syntax": "node --check server.mjs && node --check lib/audit.mjs && node --check lib/file-lock.mjs && node --check lib/pipeline.mjs && node --check lib/results.mjs && node --check smoke-test.mjs",
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node smoke-test.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.0.11"
+  }
+}
