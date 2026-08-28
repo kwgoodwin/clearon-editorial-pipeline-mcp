@@ -8,9 +8,11 @@ The server does not write prose and does not claim to detect AI authorship. Its 
 
 - Creates append-only editorial projects.
 - Preserves immutable revisions with SHA-256 fingerprints.
+- Validates and normalizes declared `source_urls` metadata.
 - Flags style heuristics without pretending to be an authorship detector.
 - Requires explicit editorial, factual, and quotation review confirmations.
 - Exports draft-only WordPress payloads for a separate publishing workflow.
+- Carries forward the latest matching source-audit gate for article exports.
 
 ## What it does not do
 
@@ -72,11 +74,13 @@ Each project stores:
 2. Call `audit_revision`.
 3. Rewrite the content in your normal editorial environment.
 4. Call `propose_revision`.
-5. Review the exact proposed text, protected passages, and audit output.
+5. Review the exact proposed text, protected passages, protected blocks, and audit output.
 6. Call `apply_revision`.
 7. Call `approve_revision` only after human editorial, factual, and quotation review.
 8. Call `export_wordpress_payload`.
-9. Run the exported payload through a separate publishing dry-run workflow.
+9. For article projects, make sure the latest source-audit report matches the approved revision. Export requires that report to be `ready_for_human_approval`.
+10. If the exported payload includes pending `source_audit.pending_publish_update_review_findings`, keep going with dry-run review only. Publish or update must wait for explicit user approval of those exact source-integrity items.
+11. Run the exported payload through a separate publishing dry-run workflow.
 
 ## Tools
 
@@ -94,7 +98,13 @@ Each project stores:
 
 If a project uses `content_format=html`, `export_wordpress_payload` requires `trusted_html=true`.
 
+For `content_type=article`, `export_wordpress_payload` also reads the latest source-audit report for the same slug from `CLEARON_SOURCE_AUDIT_ROOT` or the default Clearon source-audit data directory. The report must match the approved revision fingerprint and be `ready_for_human_approval`. When `ready_for_publish_or_update` is still false, the payload records the pending source-integrity review list so downstream dry runs can surface it and real publish/update flows can block on it.
+
 That requirement is explicit because the server passes stored HTML through as-is. If you need sanitization, do it in a separate trusted preprocessing step before export.
+
+## Protected passages
+
+`protected_passages` are not just substring checks anymore. At project creation, the server captures the full original block containing each protected passage and later revisions must preserve that exact protected block. This is still a lightweight structural safeguard, not a full semantic diff or legal-redline system.
 
 ## Development
 

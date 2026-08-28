@@ -13,11 +13,17 @@ function defaultProjectRoot() {
   if (process.platform === "win32") return path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "clearon-editorial-pipeline-mcp", "projects");
   return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share"), "clearon-editorial-pipeline-mcp", "projects");
 }
+function defaultSourceAuditRoot() {
+  if (process.env.CLEARON_SOURCE_AUDIT_ROOT) return process.env.CLEARON_SOURCE_AUDIT_ROOT;
+  if (process.platform === "darwin") return path.join(os.homedir(), "Library", "Application Support", "clearon-source-audit-mcp", "source-audits");
+  if (process.platform === "win32") return path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "clearon-source-audit-mcp", "source-audits");
+  return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share"), "clearon-source-audit-mcp", "source-audits");
+}
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(defaultProjectRoot());
-const pipeline = new EditorialPipeline(root);
+const pipeline = new EditorialPipeline(root, { sourceAuditRoot: defaultSourceAuditRoot() });
 
-async function health() { await pipeline.initialize(); return ok({ server: "clearon-editorial-pipeline-mcp", version: "0.1.0", protocol_version: protocolVersion, project_root: root, editorial_standard: "human review required" }); }
+async function health() { await pipeline.initialize(); return ok({ server: "clearon-editorial-pipeline-mcp", version: "0.1.0", protocol_version: protocolVersion, project_root: root, source_audit_root: pipeline.sourceAuditRoot, editorial_standard: "human review required" }); }
 async function createProject(args) { try { return ok(await pipeline.createProject(args)); } catch (error) { return fail(error.message); } }
 async function listProjects() { try { return ok({ projects: await pipeline.listProjects() }); } catch (error) { return fail(error.message); } }
 async function getProject(args) { try { return ok(await pipeline.getProject(args.slug, args.revision)); } catch (error) { return fail(error.message); } }
